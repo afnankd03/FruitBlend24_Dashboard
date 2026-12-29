@@ -1,0 +1,1347 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>FruitBlend24 — Executive BI Dashboard (EN / TH)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.4/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg: #080c14;
+    --bg-panel: #0f1623;
+    --bg-card: #131b2b;
+    --bg-card-hover: #172135;
+    --border: rgba(148, 163, 184, 0.14);
+    --border-teal: rgba(20, 216, 163, 0.28);
+    --text: #e2e8f0;
+    --text-muted: #8b9bb4;
+    --text-dim: #64748b;
+    --teal: #14d8a3;
+    --teal-soft: rgba(20, 216, 163, 0.18);
+    --cyan: #22d3ee;
+    --orange: #f97316;
+    --orange-soft: rgba(249, 115, 22, 0.20);
+    --amber: #f59e0b;
+    --red: #ef4444;
+    --red-soft: rgba(239, 68, 68, 0.18);
+    --violet: #a78bfa;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', 'Noto Sans Thai', system-ui, -apple-system, sans-serif;
+    background:
+      radial-gradient(circle at 12% 8%, rgba(20, 216, 163, 0.08), transparent 36%),
+      radial-gradient(circle at 88% 12%, rgba(249, 115, 22, 0.07), transparent 32%),
+      radial-gradient(circle at 50% 100%, rgba(34, 211, 238, 0.05), transparent 40%),
+      var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 14px 18px 24px;
+  }
+  .container { max-width: 1580px; margin: 0 auto; }
+
+  /* Header Bar */
+  .topbar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 12px; padding: 12px 18px;
+    background: rgba(15, 22, 35, 0.92);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+    margin-bottom: 12px;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-dot {
+    width: 12px; height: 12px; border-radius: 50%;
+    background: var(--teal);
+    box-shadow: 0 0 14px var(--teal), 0 0 28px rgba(20, 216, 163, 0.5);
+  }
+  .brand h1 { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; color: #f8fafc; }
+  .brand h1 span { color: var(--teal); }
+  .brand p { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+
+  /* Tabs & Slicers */
+  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .tabs {
+    display: flex; gap: 4px; background: #0a0f1a; padding: 4px;
+    border-radius: 10px; border: 1px solid var(--border);
+  }
+  .tab-btn {
+    background: transparent; color: var(--text-muted); border: none;
+    padding: 7px 13px; border-radius: 7px; font-size: 12px; font-weight: 600;
+    cursor: pointer; transition: all 0.2s; font-family: inherit;
+    white-space: nowrap;
+  }
+  .tab-btn:hover { color: #f8fafc; background: rgba(255,255,255,0.05); }
+  .tab-btn.active {
+    background: linear-gradient(135deg, rgba(20, 216, 163, 0.22), rgba(20, 216, 163, 0.08));
+    color: var(--teal);
+    border: 1px solid var(--border-teal);
+    box-shadow: 0 0 12px rgba(20, 216, 163, 0.14);
+  }
+  .slicer {
+    display: flex; align-items: center; gap: 6px;
+    background: #0a0f1a; border: 1px solid var(--border);
+    padding: 4px 10px; border-radius: 9px;
+  }
+  .slicer label { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-dim); font-weight: 700; }
+  .slicer select {
+    background: transparent; color: #f1f5f9; border: none; outline: none;
+    font-size: 12px; font-weight: 600; font-family: inherit; cursor: pointer;
+  }
+  .slicer select option { background: #0f1623; color: #f1f5f9; }
+  .btn-reset {
+    background: rgba(249, 115, 22, 0.14); color: var(--orange);
+    border: 1px solid rgba(249, 115, 22, 0.35); border-radius: 8px;
+    padding: 6px 10px; font-size: 11.5px; font-weight: 600; cursor: pointer;
+    font-family: inherit; transition: 0.2s;
+  }
+  .btn-reset:hover { background: rgba(249, 115, 22, 0.25); }
+
+  /* KPI Strip */
+  .kpi-grid {
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px; margin-bottom: 12px;
+  }
+  .kpi-card {
+    background: linear-gradient(160deg, var(--bg-card), #0e1422);
+    border: 1px solid var(--border);
+    border-radius: 12px; padding: 12px 14px;
+    position: relative; overflow: hidden;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .kpi-card:hover { border-color: var(--border-teal); transform: translateY(-1px); }
+  .kpi-card::before {
+    content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+    background: var(--accent, var(--teal));
+    box-shadow: 0 0 12px var(--accent, var(--teal));
+  }
+  .kpi-label { font-size: 10.5px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; }
+  .kpi-value { font-size: 22px; font-weight: 800; color: #f8fafc; margin: 4px 0 3px; letter-spacing: -0.02em; }
+  .kpi-sub { font-size: 11px; color: var(--text-muted); display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .badge {
+    display: inline-block; padding: 2px 7px; border-radius: 999px;
+    font-size: 10px; font-weight: 700; white-space: nowrap;
+  }
+  .b-teal { background: var(--teal-soft); color: var(--teal); border: 1px solid rgba(20,216,163,0.3); }
+  .b-orange { background: var(--orange-soft); color: var(--orange); border: 1px solid rgba(249,115,22,0.3); }
+  .b-red { background: var(--red-soft); color: var(--red); border: 1px solid rgba(239,68,68,0.32); }
+  .b-cyan { background: rgba(34,211,238,0.16); color: var(--cyan); border: 1px solid rgba(34,211,238,0.3); }
+
+  /* Card Base */
+  .card {
+    background: linear-gradient(180deg, rgba(19, 27, 43, 0.96), rgba(13, 19, 31, 0.98));
+    border: 1px solid var(--border);
+    border-radius: 13px; padding: 14px 15px;
+    box-shadow: 0 8px 26px rgba(0, 0, 0, 0.35);
+    display: flex; flex-direction: column;
+  }
+  .card-head {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;
+    margin-bottom: 10px;
+  }
+  .card-title { font-size: 13px; font-weight: 700; color: #f1f5f9; }
+  .card-subtitle { font-size: 10.5px; color: var(--text-dim); margin-top: 2px; }
+  .chart-wrap { position: relative; width: 100%; flex: 1; min-height: 170px; }
+
+  /* Tab Panels */
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; animation: fadeIn 0.25s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Overview 3-column Power BI Bento (matching reference image!) */
+  .ov-grid {
+    display: grid;
+    grid-template-columns: 1.05fr 1.25fr 0.92fr;
+    gap: 12px;
+    align-items: stretch;
+  }
+  .col-stack { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .mini-split { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  /* Generic 2-col layouts */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 12px; }
+  .mb-12 { margin-bottom: 12px; }
+
+  /* Tables */
+  .table-wrap { overflow-x: auto; width: 100%; }
+  table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+  th {
+    text-align: left; font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em;
+    color: var(--text-dim); font-weight: 700; padding: 8px 8px;
+    border-bottom: 1px solid var(--border); white-space: nowrap;
+  }
+  td { padding: 7.5px 8px; border-bottom: 1px solid rgba(148, 163, 184, 0.08); color: var(--text); white-space: nowrap; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(255, 255, 255, 0.025); }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .pos { color: var(--teal); font-weight: 600; }
+  .neg { color: var(--red); font-weight: 600; }
+  .warn { color: var(--orange); font-weight: 600; }
+
+  /* Executive Finding Items */
+  .finding-list { display: flex; flex-direction: column; gap: 8px; }
+  .finding-item {
+    background: rgba(8, 12, 20, 0.55); border: 1px solid var(--border);
+    border-radius: 9px; padding: 9px 11px;
+  }
+  .finding-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 4px; }
+  .finding-title { font-size: 11.5px; font-weight: 700; color: #f8fafc; }
+  .finding-desc { font-size: 10.8px; line-height: 1.45; color: var(--text-muted); }
+  .bar-bg { height: 5px; background: rgba(148, 163, 184, 0.14); border-radius: 99px; overflow: hidden; margin-top: 6px; }
+  .bar-fill { height: 100%; border-radius: 99px; }
+
+  /* Heatmap cells */
+  .hm-cell {
+    text-align: center; font-weight: 700; font-size: 11.5px; border-radius: 6px;
+    padding: 8px 6px;
+  }
+
+  /* Scenario Toggle */
+  .scenario-bar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 10px; padding: 10px 14px; background: #0a0f1a;
+    border: 1px solid var(--border); border-radius: 12px; margin-bottom: 12px;
+  }
+  .scen-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+  .scen-btn {
+    background: #131b2b; color: var(--text-muted); border: 1px solid var(--border);
+    padding: 7px 14px; border-radius: 8px; font-size: 12px; font-weight: 600;
+    cursor: pointer; font-family: inherit; transition: 0.2s;
+  }
+  .scen-btn.active {
+    background: var(--teal-soft); color: var(--teal);
+    border-color: var(--teal); box-shadow: 0 0 12px rgba(20, 216, 163, 0.18);
+  }
+  .scen-btn.warn-act.active {
+    background: var(--orange-soft); color: var(--orange); border-color: var(--orange);
+    box-shadow: 0 0 12px rgba(249, 115, 22, 0.18);
+  }
+
+  /* Recommendation Cards */
+  .rec-card {
+    background: rgba(8, 12, 20, 0.55); border: 1px solid var(--border);
+    border-top: 3px solid var(--teal); border-radius: 11px; padding: 13px 14px;
+  }
+  .rec-card.orange { border-top-color: var(--orange); }
+  .rec-card.cyan { border-top-color: var(--cyan); }
+  .rec-card h4 { font-size: 13px; color: #f8fafc; margin-bottom: 6px; }
+  .rec-card ul { padding-left: 16px; color: var(--text-muted); font-size: 11.5px; line-height: 1.55; }
+  .rec-card li { margin-bottom: 5px; }
+
+  .formula-box {
+    background: #0a0f1a; border: 1px dashed rgba(20,216,163,0.35);
+    border-radius: 9px; padding: 9px 12px; font-size: 11.5px; color: var(--cyan);
+    margin-bottom: 10px; font-family: monospace;
+  }
+  .footer {
+    text-align: center; font-size: 10.5px; color: var(--text-dim);
+    margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--border);
+  }
+
+  @media (max-width: 1220px) {
+    .ov-grid { grid-template-columns: 1fr 1fr; }
+    .ov-grid > .col-stack:nth-child(3) { grid-column: span 2; }
+    .kpi-grid { grid-template-columns: repeat(3, 1fr); }
+  }
+  @media (max-width: 820px) {
+    .ov-grid, .grid-2, .grid-3, .mini-split { grid-template-columns: 1fr; }
+    .ov-grid > .col-stack:nth-child(3) { grid-column: span 1; }
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- TOP NAVIGATION & POWER BI SLICERS -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-dot"></div>
+      <div>
+        <h1>FruitBlend<span>24</span> — Executive BI Dashboard</h1>
+        <p>Revenue Management &amp; Operations Case Study · ก.ย. 2025 – ส.ค. 2026 &amp; 3M Outlook (EN / TH)</p>
+      </div>
+    </div>
+    <div class="controls">
+      <nav class="tabs" id="mainTabs">
+        <button class="tab-btn active" data-tab="overview">Overview ภาพรวม</button>
+        <button class="tab-btn" data-tab="pnl">P&amp;L &amp; SKU</button>
+        <button class="tab-btn" data-tab="demand">Demand &amp; Promo</button>
+        <button class="tab-btn" data-tab="forecast">Forecast &amp; Ops</button>
+      </nav>
+      <div class="slicer">
+        <label for="sKitchen">Kitchen</label>
+        <select id="sKitchen">
+          <option value="ALL">All Kitchens (4 สาขา)</option>
+          <option value="Pattaya_Central">Pattaya_Central</option>
+          <option value="Pattaya_Beach">Pattaya_Beach</option>
+          <option value="BKK_Sukhumvit">BKK_Sukhumvit</option>
+          <option value="BKK_Ladprao">BKK_Ladprao</option>
+        </select>
+      </div>
+      <div class="slicer">
+        <label for="sPeriod">Period</label>
+        <select id="sPeriod">
+          <option value="ALL">12M (Sep 25–Aug 26)</option>
+          <option value="Q1">Sep–Nov 25 (Rainy→Cool)</option>
+          <option value="Q2">Dec 25–Feb 26 (Cool)</option>
+          <option value="Q3">Mar–May 26 (Summer Peak)</option>
+          <option value="Q4">Jun–Aug 26 (Cost Shock)</option>
+        </select>
+      </div>
+      <button class="btn-reset" id="btnReset">Reset</button>
+    </div>
+  </header>
+
+  <!-- KPI SCORECARD -->
+  <section class="kpi-grid" id="kpiStrip"></section>
+
+  <!-- ==================== TAB 1: OVERVIEW (EXACT DARK BI AESTHETIC) ==================== -->
+  <section class="tab-panel active" id="tab-overview">
+    <div class="ov-grid">
+      <!-- LEFT COLUMN -->
+      <div class="col-stack">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Monthly Revenue vs. Gross Profit</div>
+              <div class="card-subtitle">ยอดขายเทียบกำไรขั้นต้น (M THB) และเป้าหมายรายเดือน</div>
+            </div>
+            <span class="badge b-teal" id="ovRevBadge">12M View</span>
+          </div>
+          <div class="chart-wrap" style="min-height: 205px;"><canvas id="cRevGp"></canvas></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">SKU Health Matrix (Margin % vs. Waste %)</div>
+              <div class="card-subtitle">ขนาดฟอง = ยอดขาย · กลุ่มสีเขียว = Cash Cow · แดง = ขาดทุน</div>
+            </div>
+            <span class="badge b-orange">5 Core SKUs</span>
+          </div>
+          <div class="chart-wrap" style="min-height: 195px;"><canvas id="cBubble"></canvas></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">24-Hour Demand Profile (Cups)</div>
+              <div class="card-subtitle">ยอดขายตามชั่วโมง · สีส้ม = Dead Zone (02:00–06:00 น.)</div>
+            </div>
+            <span class="badge b-cyan">Peak 22:00</span>
+          </div>
+          <div class="chart-wrap" style="min-height: 145px;"><canvas id="cHourly"></canvas></div>
+        </div>
+      </div>
+
+      <!-- CENTER COLUMN -->
+      <div class="col-stack">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Fruit Cost vs. Gross Profit Trend</div>
+              <div class="card-subtitle">แนวโน้มต้นทุนผลไม้เทียบกำไรขั้นต้น (THB) — จุดตัดวิกฤต มิ.ย.–ส.ค. 26</div>
+            </div>
+            <span class="badge b-red">Margin Squeeze</span>
+          </div>
+          <div class="chart-wrap" style="min-height: 225px;"><canvas id="cAreaCost"></canvas></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Kitchen Operating Profit Comparison</div>
+              <div class="card-subtitle">กำไรจากการดำเนินงานรายเดือนแยกตามครัว (พัทยา vs กรุงเทพฯ)</div>
+            </div>
+            <span class="badge b-orange">4 Kitchens</span>
+          </div>
+          <div class="chart-wrap" style="min-height: 205px;"><canvas id="cKitchenBar"></canvas></div>
+        </div>
+
+        <div class="mini-split">
+          <div class="card">
+            <div class="card-head" style="margin-bottom:4px;">
+              <div>
+                <div class="card-title">Platform Mix</div>
+                <div class="card-subtitle">LINE MAN (30%) vs Grab (24%)</div>
+              </div>
+              <span class="badge b-teal">+3.01 บ./แก้ว</span>
+            </div>
+            <div class="chart-wrap" style="min-height: 128px;"><canvas id="cPlatDonut"></canvas></div>
+          </div>
+          <div class="card">
+            <div class="card-head" style="margin-bottom:4px;">
+              <div>
+                <div class="card-title">Promo Mix (Units)</div>
+                <div class="card-subtitle">ราคาปกติ vs โค้ดส่วนลด</div>
+              </div>
+              <span class="badge b-orange">RC000 = 89%</span>
+            </div>
+            <div class="chart-wrap" style="min-height: 128px;"><canvas id="cPromoDonut"></canvas></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT COLUMN: EXECUTIVE FINDINGS & SKU TABLE -->
+      <div class="col-stack">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Key Executive Findings</div>
+              <div class="card-subtitle">ข้อค้นพบสำคัญจากข้อมูล 12 เดือน (1 ก.ย. 25 – 31 ส.ค. 26)</div>
+            </div>
+            <span class="badge b-red">Action Req.</span>
+          </div>
+          <div class="finding-list" id="findingsList"></div>
+        </div>
+
+        <div class="card" style="flex:1;">
+          <div class="card-head">
+            <div>
+              <div class="card-title">SKU Scorecard (12M Actual)</div>
+              <div class="card-subtitle">สรุปกำไรขั้นต้น และอัตราของเสียแยกตามเมนู</div>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>SKU</th>
+                  <th class="num">Units</th>
+                  <th class="num">GM%</th>
+                  <th class="num">Waste%</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="ovSkuBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2: P&L & SKU ==================== -->
+  <section class="tab-panel" id="tab-pnl">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Fruit Cost Inflation per Cup (THB)</div>
+            <div class="card-subtitle">ต้นทุนผลไม้เฉลี่ยต่อแก้ว — MixedBerry +47% และ PassionFruit +50%</div>
+          </div>
+          <span class="badge b-red">Cost Shock</span>
+        </div>
+        <div class="chart-wrap" style="min-height: 255px;"><canvas id="cInflation"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">12M Cost Structure Waterfall Summary (M THB)</div>
+            <div class="card-subtitle">โครงสร้างรายได้หักต้นทุนทั้งหมดสู่ผลขาดทุนจากการดำเนินงาน -0.40M</div>
+          </div>
+          <span class="badge b-orange">Full Year P&amp;L</span>
+        </div>
+        <div class="chart-wrap" style="min-height: 255px;"><canvas id="cCostBreak"></canvas></div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Waste % Heatmap — Kitchen × SKU (12M)</div>
+            <div class="card-subtitle">อัตราของเสียต่อ (ยอดขาย+ของเสีย) · BKK_Ladprao เสียสูงผิดปกติทุกเมนู</div>
+          </div>
+          <span class="badge b-red">Peak 29.7%</span>
+        </div>
+        <div class="table-wrap" id="heatmapWrap"></div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Kitchen Performance Summary (12M)</div>
+            <div class="card-subtitle">เปรียบเทียบสาขาพัทยา (กำไร +704k) vs กรุงเทพฯ (ขาดทุน -1.11M)</div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Kitchen</th>
+                <th class="num">Units</th>
+                <th class="num">Revenue</th>
+                <th class="num">GP</th>
+                <th class="num">Waste%</th>
+                <th class="num">Overhead</th>
+                <th class="num">Op. Profit</th>
+              </tr>
+            </thead>
+            <tbody id="kitchenSumBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">Monthly P&amp;L Statement (Filtered View)</div>
+          <div class="card-subtitle">งบกำไรขาดทุนรายเดือนเปรียบเทียบกับงบประมาณ (Budget Rev 2.70M / GP 0.70M ต่อเดือนสำหรับทั้งบริษัท)</div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Month</th>
+              <th class="num">Units</th>
+              <th class="num">Revenue (THB)</th>
+              <th class="num">Fruit Cost</th>
+              <th class="num">Waste Cost</th>
+              <th class="num">Gross Profit</th>
+              <th class="num">GM%</th>
+              <th class="num">Waste%</th>
+              <th class="num">Fixed OH</th>
+              <th class="num">Op. Profit</th>
+            </tr>
+          </thead>
+          <tbody id="monthlyPnlBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 3: DEMAND & PROMO ==================== -->
+  <section class="tab-panel" id="tab-demand">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Promotion Effectiveness (Avg Units/Row vs. Contrib/Cup)</div>
+            <div class="card-subtitle">RC103 (-12%) ไม่เพิ่มยอดขายต่อออเดอร์เลย (4.70 vs 4.87) — ควรยกเลิกทันที</div>
+          </div>
+          <span class="badge b-red">Cut RC103</span>
+        </div>
+        <div class="chart-wrap" style="min-height: 250px;"><canvas id="cPromoEff"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Contribution / Cup by Platform &amp; SKU (THB)</div>
+            <div class="card-subtitle">Grab (ค่าคอม 24%) ทำกำไรต่อแก้วสูงกว่า LINE MAN (30%) ทุกเมนู</div>
+          </div>
+          <span class="badge b-teal">Grab +3.01 บ.</span>
+        </div>
+        <div class="chart-wrap" style="min-height: 250px;"><canvas id="cPlatSku"></canvas></div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Weekday vs. Weekend Avg Daily Demand (Cups/Day)</div>
+            <div class="card-subtitle">พัทยาวันหยุดพุ่ง +20% ถึง +21% · กรุงเทพฯ ต่างกันน้อยมาก (&lt;2%)</div>
+          </div>
+          <span class="badge b-cyan">Seasonality</span>
+        </div>
+        <div class="chart-wrap" style="min-height: 230px;"><canvas id="cWkDay"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Promo × SKU Contribution per Cup (THB)</div>
+            <div class="card-subtitle">MixedBerry ขาดทุนทันทีเมื่อร่วมโปร RC102 (-1.18 บ.) และ RC103 (-4.11 บ.)</div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>SKU</th>
+                <th class="num">RC000 (0%)</th>
+                <th class="num">RC101 (-15%)</th>
+                <th class="num">RC102 (-20%)</th>
+                <th class="num">RC103 (-12%)</th>
+              </tr>
+            </thead>
+            <tbody id="promoSkuBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 4: FORECAST & OPS ==================== -->
+  <section class="tab-panel" id="tab-forecast">
+    <div class="scenario-bar">
+      <div>
+        <div style="font-size:12.5px;font-weight:700;color:#f8fafc;">3-Month P&amp;L Outlook Simulator (ก.ย. – พ.ย. 2026)</div>
+        <div style="font-size:10.5px;color:var(--text-muted);">ตัวเลขจำลองตามสมมติฐาน (Seasonality ก.ย.–พ.ย. 25 + ต้นทุนผลไม้ ส.ค. 26 + Price Elasticity &amp; Waste -35%)</div>
+      </div>
+      <div class="scen-btns">
+        <button class="scen-btn warn-act" data-scen="baseline">Baseline (Status Quo)</button>
+        <button class="scen-btn active" data-scen="rec4k">Recommended (4 Kitchens)</button>
+        <button class="scen-btn" data-scen="recOpt">Recommended + Restructure (-140k OH)</button>
+      </div>
+    </div>
+
+    <div class="grid-3" id="fcKpiRow"></div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Projected Operating Profit (Sep–Nov 2026)</div>
+            <div class="card-subtitle">เปรียบเทียบกำไรจากการดำเนินงาน Baseline vs แผนปรับปรุง</div>
+          </div>
+          <span class="badge b-teal" id="fcBadge">Turnaround Plan</span>
+        </div>
+        <div class="chart-wrap" style="min-height: 245px;"><canvas id="cForecast"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Dynamic Par-Level Daily Order Plan (Cups/Day)</div>
+            <div class="card-subtitle">แยกโควต้าสั่งซื้อวันธรรมดา (WD) / วันหยุด (WE) ต่อครัว อ้างอิง มิ.ย.–ส.ค. 2026</div>
+          </div>
+          <span class="badge b-cyan">Inventory Plan</span>
+        </div>
+        <div class="formula-box">Order Target = ceil( Mean_DayType + z × Std_DayType )  |  Core z = 1.28 (90%) · PassionFruit z = 0.50 (69%) · MB = Pause</div>
+        <div class="table-wrap" style="max-height: 215px; overflow-y: auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Kitchen</th>
+                <th class="num">Watermelon</th>
+                <th class="num">Pineapple</th>
+                <th class="num">Guava</th>
+                <th class="num">PassionFruit</th>
+                <th class="num">MixedBerry</th>
+              </tr>
+            </thead>
+            <tbody id="parBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-3 mb-12">
+      <div class="rec-card">
+        <h4>1. Pricing &amp; Portfolio (ปรับราคาและพอร์ตเมนู)</h4>
+        <ul>
+          <li><strong>ระงับ MixedBerryPremium ชั่วคราว</strong> หยุดขาดทุนเดือนละ ~43,000 บาท และตัด Waste 20.5% ออกทันที (หากขายต่อ ควรปรับราคาเป็น 109–119 บาท หรือเปลี่ยนเป็นผลไม้ IQF)</li>
+          <li><strong>ขึ้นราคา PassionFruit (65 → 75 บาท)</strong> และเมนูหลักขึ้น <strong>+3 บาท</strong> ชดเชยต้นทุนเสาวรส +50% (คาดช่วยดัน GM กลับสู่ ~29%)</li>
+        </ul>
+      </div>
+      <div class="rec-card orange">
+        <h4>2. Promo &amp; Channel Shift (โปรโมชันและแพลตฟอร์ม)</h4>
+        <ul>
+          <li><strong>ยกเลิก RC103 (Seasonal Push) ทันที</strong> เพราะไม่สร้าง Volume Lift (4.70 vs 4.87 แก้ว/แถว) และทำให้เมนูพรีเมียมขาดทุนหนัก</li>
+          <li>จำกัด RC101/RC102 เฉพาะเมนูหลัก และโยกแคมเปญไป <strong>Grab (ค่าคอม 24%)</strong> เพื่อเก็บส่วนต่างกำไรเพิ่ม <strong>+3.01 บาท/แก้ว</strong> เทียบ LINE MAN (30%)</li>
+        </ul>
+      </div>
+      <div class="rec-card cyan">
+        <h4>3. Inventory &amp; Kitchen Ops (สต็อกและสาขา)</h4>
+        <ul>
+          <li>ใช้สูตร <strong>Dynamic Par-Level</strong> แยกวันธรรมดา/วันหยุดสำหรับพัทยา และคุมสต็อกเสาวรส คาดลดมูลค่าของเสีย 3 เดือนลงได้ราว <strong>~161,000 บาท (-68%)</strong></li>
+          <li>ทบทวน/ควบรวม <strong>BKK_Ladprao</strong> (ขาดทุน -621k/ปี, Waste 8.26%) และพิจารณาตัดช่วง <strong>Dead Zone (02:00–06:00 น.)</strong> เพื่อลด Overhead</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">Data Quality &amp; Cleaning Audit (Task 1)</div>
+          <div class="card-subtitle">กระบวนการทำความสะอาดข้อมูลจาก FruitBlend24_Intern_Case_Data.xlsx (orders_hourly)</div>
+        </div>
+        <span class="badge b-teal">Verified Clean</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Audit Step</th>
+              <th class="num">Rows</th>
+              <th class="num">Revenue Impact (THB)</th>
+              <th>Handling Note</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Raw <code>orders_hourly</code></td><td class="num">124,397</td><td class="num">—</td><td>ข้อมูลดิบจากระบบแพลตฟอร์ม</td></tr>
+            <tr><td>Duplicate Rows Removed</td><td class="num warn">-372</td><td class="num warn">-91,488</td><td>ตัดแถวที่ซ้ำทุกคอลัมน์ออก</td></tr>
+            <tr><td>Non-Core Menu Items Excluded</td><td class="num warn">-370</td><td class="num warn">-38,478</td><td>ตัดรายการนอก 5 เมนูหลัก (แก้วเปล่า, เมนูทดลอง, Combo Set)</td></tr>
+            <tr><td><strong>Clean Analytical Dataset (<code>Fact_Sales</code>)</strong></td><td class="num pos"><strong>123,655</strong></td><td class="num pos"><strong>31,146,933</strong></td><td>ใช้เป็นฐานคำนวณ P&amp;L และ Dashboard ทั้งหมด</td></tr>
+            <tr><td>Cost Imputation (MB 1 Mar 2026)</td><td class="num">75 sales / 4 waste</td><td class="num">—</td><td>เติมต้นทุนผลไม้ด้วยสัปดาห์ถัดไป (2 มี.ค. 2026)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    Source: <strong>FruitBlend24_detailed_analysis.xlsx</strong> &amp; <strong>FruitBlend24_Case_Brief.docx</strong> · Next Exploration: Customer Cohort/Repeat Rate (RC102 LTV), Delivery Radius Overlap (Ladprao→Sukhumvit), Forward Fruit Supply Contracts.
+  </footer>
+</div>
+
+<script>
+// ==================== VERIFIED EXACT DATA FROM PYTHON ====================
+const MONTHS = ['Sep 25','Oct 25','Nov 25','Dec 25','Jan 26','Feb 26','Mar 26','Apr 26','May 26','Jun 26','Jul 26','Aug 26'];
+const PERIOD_MAP = {
+  ALL: [0,1,2,3,4,5,6,7,8,9,10,11],
+  Q1: [0,1,2], Q2: [3,4,5], Q3: [6,7,8], Q4: [9,10,11]
+};
+
+const TOTAL_MONTHLY = {
+  u:   [39740,40606,46072,49627,50150,47786,67061,77416,67385,45183,43292,43805],
+  rev: [1913361,1967214,2254716,2425157,2458094,2325427,3583287,4029175,3479104,2302539,2196943,2211915],
+  fr:  [408951,413224,466108,506153,503952,483201,854779,885611,768563,602695,588059,607928],
+  wc:  [34656,35610,40451,43143,44497,42606,136666,132582,111059,83793,76296,78492],
+  wu:  [1947,2036,2332,2481,2557,2439,4991,5165,4375,2977,2668,2685],
+  gp:  [504629,524803,616204,653728,672915,626313,831215,1007880,873468,465646,436458,423510],
+  op:  [-165371,-145197,-53796,-16272,2915,-43687,161215,337880,203468,-204354,-233542,-246490],
+  oh:  [670000,670000,670000,670000,670000,670000,670000,670000,670000,670000,670000,670000]
+};
+
+const KITCHENS = {
+  Pattaya_Central: {
+    oh: 180000,
+    u:   [12863,13165,15162,16315,16467,15685,21864,25419,22112,14682,14297,14326],
+    rev: [620499,638109,743121,797154,806792,763907,1168675,1321623,1143871,748336,726650,722286],
+    gp:  [164012,168921,205238,218622,222897,207783,277305,337014,288547,152423,147097,141565],
+    wc:  [10395,10891,12189,13382,13640,12454,39459,37886,33659,24552,23205,22239],
+    wu:  [578,622,703,761,780,715,1469,1532,1312,884,805,773],
+    op:  [-15988,-11079,25238,38622,42897,27783,97305,157014,108547,-27577,-32903,-38435],
+    hourly: [4651,2858,1663,776,776,787,1544,3195,4854,6399,8099,14239,15729,12573,8030,10317,12023,13561,11198,9472,10412,16660,18511,14030],
+    wd: 524.5, we: 629.6,
+    wpSku: [3.00, 4.09, 5.01, 8.11, 18.41],
+    skuRev: [3535735,2557599,1596941,1711054,799696],
+    skuGp:  [1039509,741957,443233,309754,-3028],
+    skuU:   [80102,53054,33186,26821,9194]
+  },
+  Pattaya_Beach: {
+    oh: 150000,
+    u:   [10997,11155,12826,13620,13941,13299,18779,21402,18745,12497,11922,12256],
+    rev: [528874,541196,628300,664354,683258,647662,1002546,1113250,967229,636844,606527,619467],
+    gp:  [143345,144920,171084,178591,187730,175194,232174,283480,247258,132798,120290,115774],
+    wc:  [7814,8771,10533,10806,11837,11344,34876,32469,26216,20459,20009,21076],
+    wu:  [445,502,606,622,679,647,1249,1270,1082,724,683,720],
+    op:  [-6655,-5080,21084,28591,37730,25194,82174,133480,97258,-17202,-29710,-34226],
+    hourly: [4002,2335,1392,673,615,619,1401,2661,4117,5401,6837,12172,13339,10693,6661,8724,10009,11444,9370,8212,8706,14516,15738,11802],
+    wd: 443.9, we: 534.4,
+    wpSku: [2.98, 3.98, 4.99, 8.16, 18.70],
+    skuRev: [2997064,2165443,1353278,1446184,677538],
+    skuGp:  [879331,624416,372681,261781,-5570],
+    skuU:   [67926,44942,28132,22655,7784]
+  },
+  BKK_Sukhumvit: {
+    oh: 200000,
+    u:   [9919,10197,11449,12354,12239,11841,16419,19128,16611,11177,10716,10851],
+    rev: [478129,493424,558607,603660,599718,576020,877329,996909,856745,570897,542964,548255],
+    gp:  [125276,134547,152937,164156,163964,155358,208858,250964,219922,117847,109719,109996],
+    wc:  [8190,8164,9251,9586,9519,9706,29867,31056,25126,18855,16680,17292],
+    wu:  [457,467,538,561,554,550,1096,1190,986,671,599,585],
+    op:  [-74724,-65453,-47063,-35844,-36036,-44642,8858,50964,19922,-82153,-90281,-90004],
+    hourly: [3006,1814,1241,608,622,657,1201,2406,3698,4873,6049,12735,13778,11203,6045,7858,9055,10336,8467,7196,7801,10889,12234,9129],
+    wd: 418.4, we: 420.2,
+    wpSku: [3.07, 3.90, 5.01, 8.04, 19.10],
+    skuRev: [2678107,1939119,1204850,1280317,600264],
+    skuGp:  [784541,566784,333943,234124,-5848],
+    skuU:   [60657,40239,25045,20057,6903]
+  },
+  BKK_Ladprao: {
+    oh: 140000,
+    u:   [5961,6089,6635,7338,7503,6961,9999,11467,9917,6827,6357,6372],
+    rev: [285858,294486,324687,359989,368326,337839,534736,597393,511260,346462,320802,321906],
+    gp:  [71996,76414,86944,92359,98324,87977,112878,136422,117740,62578,59353,56175],
+    wc:  [8257,7783,8479,9370,9501,9101,32464,31172,26059,19927,16401,17885],
+    wu:  [467,445,485,537,544,527,1177,1173,995,698,581,607],
+    op:  [-68004,-63586,-53056,-47641,-41676,-52023,-27122,-3578,-22260,-77422,-80647,-83825],
+    hourly: [1838,1156,661,361,338,375,727,1464,2187,2883,3614,7516,8338,6584,3613,4822,5435,6227,4929,4513,4616,6523,7296,5410],
+    wd: 249.6, we: 252.7,
+    wpSku: [4.74, 6.53, 7.87, 12.57, 29.66],
+    skuRev: [1601790,1153734,727969,758622,361628],
+    skuGp:  [457284,325815,193443,122033,-39415],
+    skuU:   [36306,23933,15141,11883,4163]
+  }
+};
+
+const SKUS = [
+  { name: 'Watermelon',        u: 244991, rev: 10812695, gp: 3160665, gm: 29.23, wp: 3.27,  status: 'Cash Cow', cls: 'b-teal',   color: '#14d8a3', fc: [7.92,8.03,8.00,8.06,7.92,7.94,7.31,7.11,7.10,8.11,7.78,7.93] },
+  { name: 'Pineapple',         u: 162168, rev: 7815895,  gp: 2258972, gm: 28.90, wp: 4.38,  status: 'Cash Cow', cls: 'b-teal',   color: '#22d3ee', fc: [10.27,9.69,10.12,10.11,9.74,9.79,10.29,7.97,7.97,8.00,9.70,10.09] },
+  { name: 'Guava',             u: 101504, rev: 4883038,  gp: 1343300, gm: 27.51, wp: 5.44,  status: 'Solid',    cls: 'b-cyan',   color: '#34d399', fc: [9.23,9.37,8.80,8.92,8.96,8.50,8.98,9.32,9.36,10.42,10.38,9.92] },
+  { name: 'PassionFruit',      u: 81416,  rev: 5196177,  gp: 927692,  gm: 17.85, wp: 8.79,  status: 'Reprice',  cls: 'b-orange', color: '#f97316', fc: [18.88,18.63,17.93,18.38,18.24,19.24,18.05,18.58,18.34,27.41,27.77,27.87] },
+  { name: 'MixedBerryPremium', u: 28044,  rev: 2439127,  gp: -53860,  gm: -2.21, wp: 20.54, status: 'Pause!',   cls: 'b-red',    color: '#ef4444', fc: [null,null,null,null,null,null,34.34,34.79,37.26,41.72,44.07,50.60] }
+];
+
+const PROMO_SUMMARY = [
+  { code: 'RC000', name: 'Standard (0%)',      u: 549870, avgU: 4.87, cpc: 14.48, color: '#14d8a3' },
+  { code: 'RC101', name: 'Bundle (-15%)',      u: 14581,  avgU: 6.19, cpc: 8.02,  color: '#22d3ee' },
+  { code: 'RC102', name: 'Double Day (-20%)',  u: 33801,  avgU: 8.32, cpc: 6.90,  color: '#f97316' },
+  { code: 'RC103', name: 'Seasonal (-12%)',    u: 19871,  avgU: 4.70, cpc: 9.14,  color: '#ef4444' }
+];
+
+const PROMO_SKU_CPC = [
+  { sku: 'Watermelon',        rc0: 14.00, rc1: 8.88, rc2: 7.64,  rc3: 9.72 },
+  { sku: 'Pineapple',         rc0: 15.24, rc1: 9.89, rc2: 7.58,  rc3: 11.18 },
+  { sku: 'Guava',             rc0: 14.79, rc1: 9.07, rc2: 7.58,  rc3: 10.25 },
+  { sku: 'PassionFruit',      rc0: 14.96, rc1: 5.80, rc2: 5.56,  rc3: 5.24 },
+  { sku: 'MixedBerryPremium', rc0: 11.67, rc1: 2.68, rc2: -1.18, rc3: -4.11 }
+];
+
+const PLAT_SKU = {
+  labels: ['Watermelon','Pineapple','Guava','PassionFruit','MixedBerry'],
+  gb: [14.83, 16.21, 15.80, 16.10, 12.98],
+  lm: [12.19, 13.37, 12.83, 12.31, 7.48]
+};
+
+const PAR_LEVELS = [
+  { k: 'Pattaya_Central', wm: '196 / 270', pn: '129 / 173', gv: '86 / 115', pf: '63 / 79' },
+  { k: 'Pattaya_Beach',   wm: '167 / 237', pn: '114 / 157', gv: '73 / 100', pf: '53 / 70' },
+  { k: 'BKK_Sukhumvit',   wm: '158 / 174', pn: '112 / 127', gv: '68 / 77',  pf: '51 / 50' },
+  { k: 'BKK_Ladprao',     wm: '99 / 118',  pn: '67 / 72',   gv: '43 / 50',  pf: '30 / 32' }
+];
+
+const FORECAST = {
+  baseline: { label: 'Baseline (Status Quo)', rev: 6750004, gp: 1304019, wc: 235729, opTotal: -705981, opM: [-259521,-250564,-195896], gm: 19.3 },
+  rec4k:    { label: 'Recommended (4 Kitchens)', rev: 6348550, gp: 1841844, wc: 75071, opTotal: -168156, opM: [-90681,-78017,542], gm: 29.0 },
+  recOpt:   { label: 'Recommended + Restructure', rev: 6348550, gp: 1841844, wc: 75071, opTotal: 251844, opM: [49319,61983,140542], gm: 29.0 }
+};
+
+// ==================== STATE & HELPERS ====================
+let activeTab = 'overview';
+let activeScen = 'rec4k';
+const charts = {};
+
+const fmtM = v => (v / 1e6).toFixed(2) + 'M';
+const fmtK = v => Math.round(v).toLocaleString('en-US');
+const fmtShort = v => {
+  const abs = Math.abs(v);
+  const s = v < 0 ? '-' : '';
+  if (abs >= 1e6) return s + (abs / 1e6).toFixed(2) + 'M';
+  if (abs >= 1e3) return s + (abs / 1e3).toFixed(0) + 'k';
+  return s + Math.round(abs);
+};
+
+Chart.defaults.color = '#8b9bb4';
+Chart.defaults.borderColor = 'rgba(148,163,184,0.09)';
+Chart.defaults.font.family = "'Inter','Noto Sans Thai',sans-serif";
+Chart.defaults.font.size = 10.5;
+
+function makeChart(id, cfg) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  if (charts[id]) charts[id].destroy();
+  charts[id] = new Chart(el, cfg);
+}
+
+function getFilteredSeries() {
+  const k = document.getElementById('sKitchen').value;
+  const p = document.getElementById('sPeriod').value;
+  const idxs = PERIOD_MAP[p];
+  const src = k === 'ALL' ? TOTAL_MONTHLY : KITCHENS[k];
+  const labels = idxs.map(i => MONTHS[i]);
+  const rev = idxs.map(i => src.rev[i]);
+  const gp = idxs.map(i => src.gp[i]);
+  const op = idxs.map(i => src.op[i]);
+  const wc = idxs.map(i => src.wc[i]);
+  const wu = idxs.map(i => src.wu[i]);
+  const u = idxs.map(i => src.u[i]);
+  const oh = idxs.map(i => k === 'ALL' ? src.oh[i] : KITCHENS[k].oh);
+  const fr = idxs.map(i => {
+    if (k === 'ALL') return TOTAL_MONTHLY.fr[i];
+    return Math.round(TOTAL_MONTHLY.fr[i] * (KITCHENS[k].rev[i] / TOTAL_MONTHLY.rev[i]));
+  });
+  const sum = arr => arr.reduce((a, b) => a + b, 0);
+  const totRev = sum(rev), totGp = sum(gp), totOp = sum(op), totWc = sum(wc), totWu = sum(wu), totU = sum(u);
+  return {
+    k, p, idxs, labels, rev, gp, op, wc, wu, u, oh, fr,
+    totRev, totGp, totOp, totWc, totWu, totU,
+    gm: totRev ? totGp / totRev * 100 : 0,
+    wp: (totU + totWu) ? totWu / (totU + totWu) * 100 : 0,
+    bRev: k === 'ALL' ? idxs.length * 2700000 : null,
+    bGp:  k === 'ALL' ? idxs.length * 700000  : null
+  };
+}
+
+// ==================== RENDER KPI STRIP ====================
+function renderKPIs(d) {
+  const revSub = d.bRev
+    ? `<span>Budget ${fmtM(d.bRev)}</span><span class="badge ${d.totRev/d.bRev>=0.98?'b-teal':'b-orange'}">${(d.totRev/d.bRev*100).toFixed(1)}%</span>`
+    : `<span>${d.k}</span><span class="badge b-cyan">${d.labels.length}M</span>`;
+  const gpSub = d.bGp
+    ? `<span>GM ${d.gm.toFixed(1)}%</span><span class="badge ${d.totGp/d.bGp>=0.98?'b-teal':'b-orange'}">${(d.totGp/d.bGp*100).toFixed(1)}% of Budget</span>`
+    : `<span>Gross Margin</span><span class="badge ${d.gm>=24?'b-teal':'b-orange'}">${d.gm.toFixed(1)}%</span>`;
+  const opColor = d.totOp >= 0 ? 'var(--teal)' : 'var(--red)';
+  const opBadge = d.totOp >= 0 ? '<span class="badge b-teal">Profitable</span>' : '<span class="badge b-red">Net Loss</span>';
+
+  document.getElementById('kpiStrip').innerHTML = `
+    <div class="kpi-card" style="--accent: var(--teal);">
+      <div class="kpi-label">Gross Revenue ยอดขาย</div>
+      <div class="kpi-value">${fmtM(d.totRev)} <span style="font-size:12px;font-weight:500;color:var(--text-muted)">THB</span></div>
+      <div class="kpi-sub">${revSub}</div>
+    </div>
+    <div class="kpi-card" style="--accent: var(--cyan);">
+      <div class="kpi-label">Gross Profit กำไรขั้นต้น</div>
+      <div class="kpi-value">${fmtM(d.totGp)} <span style="font-size:12px;font-weight:500;color:var(--text-muted)">THB</span></div>
+      <div class="kpi-sub">${gpSub}</div>
+    </div>
+    <div class="kpi-card" style="--accent: ${opColor};">
+      <div class="kpi-label">Operating Profit กำไรดำเนินงาน</div>
+      <div class="kpi-value" style="color:${opColor}">${d.totOp>=0?'+':''}${fmtShort(d.totOp)} <span style="font-size:12px;font-weight:500;color:var(--text-muted)">THB</span></div>
+      <div class="kpi-sub"><span>After Fixed OH</span>${opBadge}</div>
+    </div>
+    <div class="kpi-card" style="--accent: var(--orange);">
+      <div class="kpi-label">Waste Cost &amp; Rate ของเสีย</div>
+      <div class="kpi-value" style="color:var(--orange)">${fmtShort(d.totWc)} <span style="font-size:12px;font-weight:500;color:var(--text-muted)">THB</span></div>
+      <div class="kpi-sub"><span>${fmtK(d.totWu)} cups wasted</span><span class="badge ${d.wp>6?'b-red':'b-orange'}">${d.wp.toFixed(2)}%</span></div>
+    </div>
+    <div class="kpi-card" style="--accent: var(--violet);">
+      <div class="kpi-label">Units Sold ปริมาณขาย</div>
+      <div class="kpi-value">${fmtK(d.totU)} <span style="font-size:12px;font-weight:500;color:var(--text-muted)">cups</span></div>
+      <div class="kpi-sub"><span>Avg ${fmtK(d.totU/d.labels.length)}/mo</span><span class="badge b-cyan">฿${(d.totRev/d.totU).toFixed(1)}/cup</span></div>
+    </div>
+  `;
+}
+
+// ==================== RENDER TAB 1: OVERVIEW ====================
+function renderOverview(d) {
+  document.getElementById('ovRevBadge').textContent = d.k === 'ALL' ? `All · ${d.labels.length}M` : `${d.k} · ${d.labels.length}M`;
+
+  // 1) Grouped Bar: Revenue vs GP (+ Budget Rev)
+  const dsRevGp = [
+    { label: 'Revenue (M)', data: d.rev.map(v => +(v/1e6).toFixed(2)), backgroundColor: '#14d8a3', borderRadius: 4, barPercentage: 0.78 },
+    { label: 'Gross Profit (M)', data: d.gp.map(v => +(v/1e6).toFixed(2)), backgroundColor: '#f97316', borderRadius: 4, barPercentage: 0.78 }
+  ];
+  if (d.k === 'ALL') {
+    dsRevGp.push({
+      type: 'line', label: 'Budget Rev (2.7M)', data: d.labels.map(() => 2.7),
+      borderColor: 'rgba(34,211,238,0.85)', borderDash: [5,4], borderWidth: 1.5, pointRadius: 0
+    });
+  }
+  makeChart('cRevGp', {
+    type: 'bar',
+    data: { labels: d.labels, datasets: dsRevGp },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { position: 'top', labels: { boxWidth: 10, padding: 10 } } },
+      scales: { y: { beginAtZero: true, ticks: { callback: v => v + 'M' } }, x: { grid: { display: false } } }
+    }
+  });
+
+  // 2) Glowing Area Chart: Fruit Cost vs Gross Profit
+  makeChart('cAreaCost', {
+    type: 'line',
+    data: {
+      labels: d.labels,
+      datasets: [
+        {
+          label: 'Gross Profit (THB)', data: d.gp,
+          borderColor: '#14d8a3', borderWidth: 2.2, tension: 0.38, fill: true,
+          backgroundColor: 'rgba(20, 216, 163, 0.22)', pointRadius: 2.5, pointBackgroundColor: '#14d8a3'
+        },
+        {
+          label: d.k === 'ALL' ? 'Fruit Cost (THB)' : 'Est. Fruit Cost (THB)', data: d.fr,
+          borderColor: '#f97316', borderWidth: 2.2, tension: 0.38, fill: true,
+          backgroundColor: 'rgba(249, 115, 22, 0.25)', pointRadius: 2.5, pointBackgroundColor: '#f97316'
+        }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: { legend: { position: 'top', labels: { boxWidth: 10 } } },
+      scales: { y: { beginAtZero: true, ticks: { callback: v => (v/1000).toFixed(0)+'k' } }, x: { grid: { display: false } } }
+    }
+  });
+
+  // 3) Glowing Bubble Chart: SKU Margin vs Waste (matches bottom-left of reference!)
+  const bubPts = SKUS.map((s, idx) => {
+    const rev = d.k === 'ALL' ? s.rev : KITCHENS[d.k].skuRev[idx];
+    const gp  = d.k === 'ALL' ? s.gp  : KITCHENS[d.k].skuGp[idx];
+    const wp  = d.k === 'ALL' ? s.wp  : KITCHENS[d.k].wpSku[idx];
+    const gm  = rev ? gp / rev * 100 : 0;
+    const r = Math.max(8, Math.sqrt(rev / (d.k === 'ALL' ? 10812695 : 3600000)) * 22);
+    return { label: s.name, data: [{ x: +wp.toFixed(2), y: +gm.toFixed(1), r }], backgroundColor: s.color + '88', borderColor: s.color, borderWidth: 2 };
+  });
+  makeChart('cBubble', {
+    type: 'bubble',
+    data: { datasets: bubPts },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'right', labels: { boxWidth: 9, font: { size: 9.5 } } },
+        tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: GM ${ctx.raw.y}% | Waste ${ctx.raw.x}%` } }
+      },
+      scales: {
+        x: { title: { display: true, text: 'Waste % (Lower = Better)', font: { size: 10 } }, min: 0, max: d.k === 'BKK_Ladprao' ? 34 : 25 },
+        y: { title: { display: true, text: 'Gross Margin %', font: { size: 10 } }, min: -18, max: 36 }
+      }
+    }
+  });
+
+  // 4) Center-Bottom Kitchen Bar: Operating Profit by Kitchen
+  const kNames = Object.keys(KITCHENS);
+  const kOp = kNames.map(kn => d.idxs.reduce((s, i) => s + KITCHENS[kn].op[i], 0));
+  const kGp = kNames.map(kn => d.idxs.reduce((s, i) => s + KITCHENS[kn].gp[i], 0));
+  makeChart('cKitchenBar', {
+    type: 'bar',
+    data: {
+      labels: kNames.map(n => n.replace('_', '\n')),
+      datasets: [
+        { label: 'Gross Profit (k)', data: kGp.map(v => +(v/1000).toFixed(0)), backgroundColor: '#14d8a3', borderRadius: 5, barPercentage: 0.7 },
+        {
+          label: 'Operating Profit (k)', data: kOp.map(v => +(v/1000).toFixed(0)),
+          backgroundColor: kOp.map(v => v >= 0 ? '#22d3ee' : '#f97316'), borderRadius: 5, barPercentage: 0.7
+        }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { position: 'top', labels: { boxWidth: 10 } } },
+      scales: { y: { ticks: { callback: v => v + 'k' } }, x: { grid: { display: false } } }
+    }
+  });
+
+  // 5) Bottom-Left 24h Demand Bar
+  const hrData = Array.from({ length: 24 }, (_, h) =>
+    d.k === 'ALL' ? Object.values(KITCHENS).reduce((s, kv) => s + kv.hourly[h], 0) : KITCHENS[d.k].hourly[h]
+  );
+  makeChart('cHourly', {
+    type: 'bar',
+    data: {
+      labels: Array.from({ length: 24 }, (_, h) => h),
+      datasets: [{
+        label: 'Cups Sold (12M)', data: hrData,
+        backgroundColor: hrData.map((_, h) => (h >= 2 && h <= 6) ? '#f97316' : '#14d8a3'),
+        borderRadius: 3
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: { x: { grid: { display: false }, ticks: { maxRotation: 0, autoSkip: true } }, y: { beginAtZero: true, ticks: { callback: v => (v/1000).toFixed(0)+'k' } } }
+    }
+  });
+
+  // 6) Dual Donuts (Platform & Promo)
+  makeChart('cPlatDonut', {
+    type: 'doughnut',
+    data: {
+      labels: ['LINE MAN (30%)', 'Grab (24%)'],
+      datasets: [{ data: [345122, 273001], backgroundColor: ['#f97316', '#14d8a3'], borderColor: '#0f1623', borderWidth: 2 }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false, cutout: '66%',
+      plugins: { legend: { position: 'bottom', labels: { boxWidth: 9, font: { size: 9.5 } } } }
+    }
+  });
+  makeChart('cPromoDonut', {
+    type: 'doughnut',
+    data: {
+      labels: ['RC000', 'RC102', 'RC103', 'RC101'],
+      datasets: [{ data: [549870, 33801, 19871, 14581], backgroundColor: ['#14d8a3', '#f97316', '#ef4444', '#22d3ee'], borderColor: '#0f1623', borderWidth: 2 }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false, cutout: '66%',
+      plugins: { legend: { position: 'bottom', labels: { boxWidth: 9, font: { size: 9.5 } } } }
+    }
+  });
+
+  // 7) Right Column Findings + SKU Table
+  const findings = [
+    { t: 'Revenue vs Budget', badge: '96.1%', cls: 'b-orange', pct: 96.1, c: '#f97316', desc: 'ยอดขาย 31.15M ต่ำกว่างบ 32.40M · มี.ค.–พ.ค. ทะลุเป้า แต่ มิ.ย.–ส.ค. อ่อนตัว' },
+    { t: 'Gross Profit Collapse', badge: 'GM 19.1%', cls: 'b-red', pct: 60.5, c: '#ef4444', desc: 'กำไรขั้นต้น ส.ค. เหลือ 423.5k (60.5% ของงบ 700k) จากต้นทุนผลไม้พุ่ง' },
+    { t: 'MixedBerryPremium', badge: '-53.9k THB', cls: 'b-red', pct: 20.5, c: '#ef4444', desc: 'ต้นทุนผลไม้ 34.3→50.6 บ./แก้ว · เสีย 20.5% (335k = 39% ของเสียทั้งบริษัท)' },
+    { t: 'Pattaya vs Bangkok', badge: 'Spread 1.81M', cls: 'b-teal', pct: 70.4, c: '#14d8a3', desc: 'พัทยากำไร +704k แต่ กทม. ขาดทุน -1.11M (ลาดพร้าวขาดทุนทุกเดือน)' },
+    { t: 'Channel Arbitrage', badge: '+3.01 บ./แก้ว', cls: 'b-cyan', pct: 44.2, c: '#22d3ee', desc: 'Grab (คอม 24%) ได้กำไร 15.42 บ./แก้ว vs LINE MAN (30%) ได้ 12.42 บ.' }
+  ];
+  document.getElementById('findingsList').innerHTML = findings.map(f => `
+    <div class="finding-item">
+      <div class="finding-top">
+        <span class="finding-title">${f.t}</span>
+        <span class="badge ${f.cls}">${f.badge}</span>
+      </div>
+      <div class="finding-desc">${f.desc}</div>
+      <div class="bar-bg"><div class="bar-fill" style="width:${f.pct}%;background:${f.c};"></div></div>
+    </div>
+  `).join('');
+
+  document.getElementById('ovSkuBody').innerHTML = SKUS.map((s, idx) => {
+    const u = d.k === 'ALL' ? s.u : KITCHENS[d.k].skuU[idx];
+    const rev = d.k === 'ALL' ? s.rev : KITCHENS[d.k].skuRev[idx];
+    const gp = d.k === 'ALL' ? s.gp : KITCHENS[d.k].skuGp[idx];
+    const wp = d.k === 'ALL' ? s.wp : KITCHENS[d.k].wpSku[idx];
+    const gm = rev ? gp / rev * 100 : 0;
+    return `
+      <tr>
+        <td style="font-weight:600;color:#f1f5f9;">${s.name.replace('Premium',' Prem.')}</td>
+        <td class="num">${fmtK(u)}</td>
+        <td class="num ${gm<0?'neg':gm<20?'warn':'pos'}">${gm.toFixed(1)}%</td>
+        <td class="num ${wp>10?'neg':wp>6?'warn':''}">${wp.toFixed(1)}%</td>
+        <td><span class="badge ${s.cls}">${s.status}</span></td>
+      </tr>`;
+  }).join('');
+}
+
+// ==================== RENDER TAB 2: P&L & SKU ====================
+function renderPnL(d) {
+  makeChart('cInflation', {
+    type: 'line',
+    data: {
+      labels: MONTHS,
+      datasets: SKUS.map(s => ({
+        label: s.name.replace('Premium',' Prem.'), data: s.fc,
+        borderColor: s.color, backgroundColor: s.color, borderWidth: 2.2, tension: 0.3, spanGaps: false, pointRadius: 2.5
+      }))
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { position: 'top', labels: { boxWidth: 10 } } },
+      scales: { y: { ticks: { callback: v => '฿'+v } }, x: { grid: { display: false } } }
+    }
+  });
+
+  makeChart('cCostBreak', {
+    type: 'bar',
+    data: {
+      labels: ['Revenue', 'Comm.', 'Fruit', 'Pack+Labor', 'Waste', 'Gross Profit', 'Fixed OH', 'Op. Profit'],
+      datasets: [{
+        label: 'M THB',
+        data: [31.15, -8.52, -7.09, -7.04, -0.86, 7.64, -8.04, -0.40],
+        backgroundColor: ['#14d8a3','#f97316','#f59e0b','#a78bfa','#ef4444','#22d3ee','#64748b','#ef4444'],
+        borderRadius: 5
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: { y: { ticks: { callback: v => v + 'M' } }, x: { grid: { display: false } } }
+    }
+  });
+
+  // Heatmap Kitchen × SKU Waste %
+  const hmColor = v => {
+    if (v >= 18) return 'background:rgba(239,68,68,0.34);color:#fca5a5;border:1px solid rgba(239,68,68,0.45);';
+    if (v >= 8)  return 'background:rgba(249,115,22,0.28);color:#fdba74;border:1px solid rgba(249,115,22,0.4);';
+    if (v >= 5)  return 'background:rgba(245,158,11,0.18);color:#fde68a;';
+    return 'background:rgba(20,216,163,0.16);color:#6ee7b7;';
+  };
+  let hm = `<table><thead><tr><th>Kitchen</th>${SKUS.map(s => `<th style="text-align:center;">${s.name.replace('Premium',' Prem.')}</th>`).join('')}</tr></thead><tbody>`;
+  Object.entries(KITCHENS).forEach(([kn, kv]) => {
+    hm += `<tr><td style="font-weight:700;color:#f1f5f9;">${kn}</td>${kv.wpSku.map(v => `<td><div class="hm-cell" style="${hmColor(v)}">${v.toFixed(1)}%</div></td>`).join('')}</tr>`;
+  });
+  hm += '</tbody></table>';
+  document.getElementById('heatmapWrap').innerHTML = hm;
+
+  // Kitchen summary table
+  const kRows = [
+    ['Pattaya_Central', 202357, 10201025, 2531426, 5.13, 2160000, 371426],
+    ['Pattaya_Beach',   171439, 8639507,  2132639, 5.11, 1800000, 332639],
+    ['BKK_Sukhumvit',   152901, 7702657,  1913545, 5.12, 2400000, -486456],
+    ['BKK_Ladprao',     91426,  4603743,  1059160, 8.26, 1680000, -620840]
+  ];
+  document.getElementById('kitchenSumBody').innerHTML = kRows.map(r => `
+    <tr>
+      <td style="font-weight:600;color:#f1f5f9;">${r[0]}</td>
+      <td class="num">${fmtK(r[1])}</td>
+      <td class="num">${fmtM(r[2])}</td>
+      <td class="num">${fmtM(r[3])}</td>
+      <td class="num ${r[4]>6?'neg':''}">${r[4].toFixed(2)}%</td>
+      <td class="num">${fmtM(r[5])}</td>
+      <td class="num ${r[6]>=0?'pos':'neg'}">${r[6]>=0?'+':''}${fmtShort(r[6])}</td>
+    </tr>`).join('');
+
+  // Monthly P&L Table
+  document.getElementById('monthlyPnlBody').innerHTML = d.labels.map((lb, idx) => {
+    const gm = d.rev[idx] ? d.gp[idx]/d.rev[idx]*100 : 0;
+    const wp = (d.u[idx]+d.wu[idx]) ? d.wu[idx]/(d.u[idx]+d.wu[idx])*100 : 0;
+    return `
+      <tr>
+        <td style="font-weight:600;color:#f1f5f9;">${lb}</td>
+        <td class="num">${fmtK(d.u[idx])}</td>
+        <td class="num">${fmtK(d.rev[idx])}</td>
+        <td class="num">${fmtK(d.fr[idx])}</td>
+        <td class="num warn">${fmtK(d.wc[idx])}</td>
+        <td class="num">${fmtK(d.gp[idx])}</td>
+        <td class="num ${gm<21?'neg':'pos'}">${gm.toFixed(1)}%</td>
+        <td class="num ${wp>6?'warn':''}">${wp.toFixed(2)}%</td>
+        <td class="num">${fmtK(d.oh[idx])}</td>
+        <td class="num ${d.op[idx]>=0?'pos':'neg'}">${d.op[idx]>=0?'+':''}${fmtK(d.op[idx])}</td>
+      </tr>`;
+  }).join('');
+}
+
+// ==================== RENDER TAB 3: DEMAND & PROMO ====================
+function renderDemand() {
+  makeChart('cPromoEff', {
+    type: 'bar',
+    data: {
+      labels: PROMO_SUMMARY.map(p => p.code + ' ' + p.name.split(' ')[1]),
+      datasets: [
+        { label: 'Contribution / Cup (THB)', data: PROMO_SUMMARY.map(p => p.cpc), backgroundColor: '#14d8a3', borderRadius: 5, yAxisID: 'y' },
+        { label: 'Avg Units / Order Row', data: PROMO_SUMMARY.map(p => p.avgU), backgroundColor: '#f97316', borderRadius: 5, yAxisID: 'y1' }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { position: 'top', labels: { boxWidth: 10 } } },
+      scales: {
+        y:  { beginAtZero: true, title: { display: true, text: 'THB / Cup' } },
+        y1: { beginAtZero: true, position: 'right', grid: { drawOnChartArea: false }, title: { display: true, text: 'Units / Row' } },
+        x:  { grid: { display: false } }
+      }
+    }
+  });
+
+  makeChart('cPlatSku', {
+    type: 'bar',
+    data: {
+      labels: PLAT_SKU.labels,
+      datasets: [
+        { label: 'Grab (24% Comm.)', data: PLAT_SKU.gb, backgroundColor: '#14d8a3', borderRadius: 4 },
+        { label: 'LINE MAN (30% Comm.)', data: PLAT_SKU.lm, backgroundColor: '#f97316', borderRadius: 4 }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { position: 'top', labels: { boxWidth: 10 } } },
+      scales: { y: { beginAtZero: true, ticks: { callback: v => '฿'+v } }, x: { grid: { display: false } } }
+    }
+  });
+
+  const kNames = Object.keys(KITCHENS);
+  makeChart('cWkDay', {
+    type: 'bar',
+    data: {
+      labels: kNames,
+      datasets: [
+        { label: 'Weekday (Mon–Fri)', data: kNames.map(k => KITCHENS[k].wd), backgroundColor: '#22d3ee', borderRadius: 4 },
+        { label: 'Weekend (Sat–Sun)', data: kNames.map(k => KITCHENS[k].we), backgroundColor: '#14d8a3', borderRadius: 4 }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { position: 'top', labels: { boxWidth: 10 } } },
+      scales: { y: { beginAtZero: true, ticks: { callback: v => v + ' cups' } }, x: { grid: { display: false } } }
+    }
+  });
+
+  const cCls = v => v < 0 ? 'neg' : v < 6 ? 'warn' : 'pos';
+  document.getElementById('promoSkuBody').innerHTML = PROMO_SKU_CPC.map(r => `
+    <tr>
+      <td style="font-weight:600;color:#f1f5f9;">${r.sku}</td>
+      <td class="num pos">${r.rc0.toFixed(2)}</td>
+      <td class="num ${cCls(r.rc1)}">${r.rc1.toFixed(2)}</td>
+      <td class="num ${cCls(r.rc2)}">${r.rc2.toFixed(2)}</td>
+      <td class="num ${cCls(r.rc3)}">${r.rc3.toFixed(2)}</td>
+    </tr>`).join('');
+}
+
+// ==================== RENDER TAB 4: FORECAST & OPS ====================
+function renderForecast() {
+  const sc = FORECAST[activeScen];
+  const base = FORECAST.baseline;
+  const gpDiff = sc.gp - base.gp;
+  const opDiff = sc.opTotal - base.opTotal;
+
+  document.getElementById('fcKpiRow').innerHTML = `
+    <div class="kpi-card" style="--accent: var(--teal);">
+      <div class="kpi-label">3M Gross Profit (${sc.label})</div>
+      <div class="kpi-value">${fmtM(sc.gp)} <span style="font-size:12px;color:var(--text-muted)">THB</span></div>
+      <div class="kpi-sub"><span>GM ${sc.gm.toFixed(1)}%</span><span class="badge ${gpDiff>=0?'b-teal':'b-orange'}">${gpDiff>=0?'+':''}${fmtShort(gpDiff)} vs Base</span></div>
+    </div>
+    <div class="kpi-card" style="--accent: var(--cyan);">
+      <div class="kpi-label">3M Projected Waste Cost</div>
+      <div class="kpi-value" style="color:var(--cyan)">${fmtShort(sc.wc)} <span style="font-size:12px;color:var(--text-muted)">THB</span></div>
+      <div class="kpi-sub"><span>vs Baseline ${fmtShort(base.wc)}</span><span class="badge b-teal">${sc.wc<base.wc?'-'+((1-sc.wc/base.wc)*100).toFixed(0)+'% Saved':'No Change'}</span></div>
+    </div>
+    <div class="kpi-card" style="--accent: ${sc.opTotal>=0?'var(--teal)':'var(--red)'};">
+      <div class="kpi-label">3M Operating Profit Turnaround</div>
+      <div class="kpi-value" style="color:${sc.opTotal>=0?'var(--teal)':'var(--red)'}">${sc.opTotal>=0?'+':''}${fmtShort(sc.opTotal)} <span style="font-size:12px;color:var(--text-muted)">THB</span></div>
+      <div class="kpi-sub"><span>Sep–Nov 2026</span><span class="badge ${opDiff>0?'b-teal':'b-orange'}">${opDiff>=0?'+':''}${fmtShort(opDiff)} vs Base</span></div>
+    </div>
+  `;
+
+  document.getElementById('fcBadge').textContent = sc.label;
+  makeChart('cForecast', {
+    type: 'bar',
+    data: {
+      labels: ['Sep 2026', 'Oct 2026', 'Nov 2026'],
+      datasets: [
+        { label: 'Baseline Op. Profit', data: base.opM.map(v => Math.round(v/1000)), backgroundColor: 'rgba(249,115,22,0.75)', borderRadius: 5 },
+        {
+          label: sc.label, data: sc.opM.map(v => Math.round(v/1000)),
+          backgroundColor: sc.opM.map(v => v >= 0 ? '#14d8a3' : '#ef4444'), borderRadius: 5
+        }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { position: 'top', labels: { boxWidth: 10 } } },
+      scales: { y: { ticks: { callback: v => v + 'k' } }, x: { grid: { display: false } } }
+    }
+  });
+
+  document.getElementById('parBody').innerHTML = PAR_LEVELS.map(r => `
+    <tr>
+      <td style="font-weight:600;color:#f1f5f9;">${r.k}</td>
+      <td class="num pos">${r.wm}</td>
+      <td class="num">${r.pn}</td>
+      <td class="num">${r.gv}</td>
+      <td class="num warn">${r.pf}</td>
+      <td class="num neg">0 (Pause)</td>
+    </tr>`).join('');
+}
+
+// ==================== UPDATE ENGINE ====================
+function updateAll() {
+  const d = getFilteredSeries();
+  renderKPIs(d);
+  if (activeTab === 'overview') renderOverview(d);
+  if (activeTab === 'pnl')      renderPnL(d);
+  if (activeTab === 'demand')   renderDemand();
+  if (activeTab === 'forecast') renderForecast();
+}
+
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    activeTab = btn.dataset.tab;
+    document.getElementById('tab-' + activeTab).classList.add('active');
+    updateAll();
+  });
+});
+
+document.querySelectorAll('.scen-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.scen-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    activeScen = btn.dataset.scen;
+    renderForecast();
+  });
+});
+
+document.getElementById('sKitchen').addEventListener('change', updateAll);
+document.getElementById('sPeriod').addEventListener('change', updateAll);
+document.getElementById('btnReset').addEventListener('click', () => {
+  document.getElementById('sKitchen').value = 'ALL';
+  document.getElementById('sPeriod').value = 'ALL';
+  updateAll();
+});
+
+updateAll();
+</script>
+</body>
+</html>
